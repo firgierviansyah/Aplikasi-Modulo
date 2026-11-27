@@ -9,21 +9,23 @@ const why=e=>{const m=String(e&&(e.name||e.message)||e);
  :/NotFound|Requested device|no camera/i.test(m)?'Kamera tidak ditemukan di perangkat ini.'
  :/NotReadable|in use|Could not start/i.test(m)?'Kamera sedang dipakai aplikasi lain. Tutup aplikasi itu lalu coba lagi.'
  :/secure|https|undefined/i.test(m)?'Kamera hanya bisa dipakai lewat localhost atau HTTPS.':'Kamera gagal dibuka ('+m+').'};
-async function stop(){gen++;const i=inst;inst=null;if(i){try{if(i.isScanning)await i.stop()}catch{}try{i.clear()}catch{}}kill('#reader')}
+const LIB='https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js';let lp=null;
+const lib=()=>window.Html5Qrcode?Promise.resolve():(lp=lp||new Promise((ok,no)=>{const s=document.createElement('script');s.src=LIB;s.onload=ok;s.onerror=()=>{lp=null;s.remove();no(new Error('lib'))};document.head.appendChild(s)}));
+async function stop(){gen++;document.documentElement.classList.remove('camon');const i=inst;inst=null;if(i){try{if(i.isScanning)await i.stop()}catch{}try{i.clear()}catch{}}kill('#reader')}
 async function start(el,{onCode,onStatus,onFail}){
  if(starting)return;starting=true;
  try{await stop();const my=gen;
-  if(!window.Html5Qrcode)return onFail('Pustaka pemindai tidak termuat. Periksa koneksi internet.');
+  onStatus('Memuat pemindai…','info');try{await lib()}catch{return onFail('Pustaka pemindai tidak termuat. Periksa koneksi internet.')}if(my!==gen)return;
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return onFail('Kamera hanya bisa dipakai lewat localhost atau HTTPS.');
   onStatus('Menyalakan kamera…','info');
   const i=new Html5Qrcode(el,fmts());inst=i;
   await i.start({facingMode:'environment'},{fps:10,qrbox:(w,h)=>({width:Math.max(120,Math.floor(w*.85)),height:Math.max(80,Math.floor(Math.min(h*.5,140)))})},
    t=>{if(my!==gen)return;stop().then(()=>onCode(t))},()=>{});
-  if(my!==gen)await stop();else onStatus('Kamera aktif. Arahkan ke barcode dan tahan sebentar.','ok');
+  if(my!==gen)await stop();else{document.documentElement.classList.add('camon');onStatus('Kamera aktif. Arahkan ke barcode dan tahan sebentar.','ok')}
  }catch(e){await stop();onFail(why(e))}finally{starting=false}}
 async function file(el,f,{onCode,onFail}){
  await stop();let i;
- try{i=new Html5Qrcode(el,fmts());onCode(await i.scanFile(f,false))}
+ try{await lib();i=new Html5Qrcode(el,fmts());onCode(await i.scanFile(f,false))}
  catch{onFail('Barcode pada gambar tidak terbaca. Coba foto yang lebih terang dan tajam, atau ketik angkanya.')}
  finally{try{i&&i.clear()}catch{}}}
 return{start,stop,file};

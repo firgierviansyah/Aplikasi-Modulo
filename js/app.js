@@ -47,7 +47,7 @@ $('#q').oninput=buildHub;$('#q').onkeydown=e=>{if(e.key=='Enter'){const t=$('.ti
 let cur=null;const RM=matchMedia('(prefers-reduced-motion:reduce)');
 function nav(id){if(id===cur&&id!=='hub')return;cur=id;if(document.startViewTransition&&!RM.matches){document.documentElement.classList.add('vt');document.startViewTransition(()=>show(id))}else show(id)}
 function go(id){if(location.hash.slice(1)!=id)location.hash=id;nav(id)}
-function show(id){if(!user)return;id=MENU.some(m=>m.id==id)?id:'hub';Scan.stop();camOn=false;
+function show(id){if(!user)return;clearTimeout(verify.t);id=MENU.some(m=>m.id==id)?id:'hub';Scan.stop();camOn=false;
  $$('.screen').forEach(s=>s.classList.toggle('on',s.id=='s-'+id));$('#back').hidden=id=='hub';$('#ttl').textContent=id=='hub'?'ModuloLens':MENU.find(m=>m.id==id).t;window.scrollTo(0,0);
  if(id=='hub')buildHub();if(id=='check')setMethod(method);if(id=='chal')renderChal();if(id=='hist')renderHist();if(id=='acct')renderAcct(true)}
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1)||'hub';if(h!==cur)nav(h)});
@@ -55,7 +55,7 @@ $('#back').onclick=()=>go('hub');$('#brand').onclick=()=>go('hub');
 document.addEventListener('keydown',e=>{if(!user)return;if(e.key=='Escape'&&!$('#back').hidden)go('hub');
  if(e.key=='/'&&$('#s-hub').classList.contains('on')&&document.activeElement.tagName!='INPUT'){e.preventDefault();$('#q').focus()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&camOn){Scan.stop();camOn=false;camUi('Kamera dihentikan karena halaman disembunyikan. Tekan Buka kamera untuk melanjutkan.','info','Buka kamera')}});
-document.addEventListener('mousemove',e=>{const b=$('#bg');b.style.setProperty('--px',(e.clientX/innerWidth-.5).toFixed(3));b.style.setProperty('--py',(e.clientY/innerHeight-.5).toFixed(3))});
+
 function head(){av(prof.avatar,$('#hAv'),prof.name);$('#hName').textContent=prof.name}
 
 /* ---------- Panggung 3D ---------- */
@@ -73,7 +73,7 @@ function setMethod(k){method=k;Scan.stop();camOn=false;$$('#mSeg button').forEac
 $$('#mSeg button').forEach(b=>b.onclick=()=>setMethod(b.dataset.k));
 function verify(code){const r=Algo.analyze(code??$('#code').value,$('#type').value);if(r.err)return toast(r.err);
  lastType=r.t;$('#again').hidden=true;stage(r.c,r.t,true);$('#out').innerHTML='<p class="mut">Memeriksa kode…</p>';
- setTimeout(()=>{stage(r.c,r.t);render(r);$('#again').hidden=false;Store.addHistory(user.id,{code:r.c,type:r.name,t:r.t,valid:r.valid,at:Date.now()});$('#out').scrollIntoView({behavior:'smooth',block:'start'})},900)}
+ clearTimeout(verify.t);verify.t=setTimeout(()=>{stage(r.c,r.t);render(r);$('#again').hidden=false;Store.addHistory(user.id,{code:r.c,type:r.name,t:r.t,valid:r.valid,at:Date.now()});$('#out').scrollIntoView({behavior:'smooth',block:'start'})},900)}
 function render(r){
  const bad=new Set();if(!r.valid)r.swaps.forEach(i=>{bad.add(i);bad.add(i+1)});
  const dg=[...r.c].map((x,i)=>`<i style="--d:${i*70}ms" class="${bad.has(i)?'bad':''}${i==r.n-1?' chk':''}">${x}</i>`).join('');
@@ -137,13 +137,13 @@ function mission(){const lv=level(),t=pick(lv<2?['ean13','luhn']:lv<3?['ean13','
 const badges=el=>el.innerHTML=BADGES.map(([n,ok])=>`<span class="badge ${ok(prof.stats)?'on':''}">${ico('i-medal','s')}${n}</span>`).join('');
 function renderChal(){const s=prof.stats;$('#cStat').textContent=`Level ${level()} · Skor total ${s.score} · Misi terselesaikan ${s.solved}`;badges($('#cBadges'));const b=$('#cBox');
  if(!ses){b.innerHTML=`<h3>Sesi 5 misi</h3><p class="mut">Misinya acak: memperbaiki digit, melengkapi digit yang hilang, menghitung sisa modulo, mengenali jenis kesalahan, dan menilai valid atau tidak. Level naik tiap 3 misi benar dan membuka jenis kode serta misi baru.</p><button class="btn wide" id="cStart">Mulai sesi</button>`;$('#cStart').onclick=()=>{ses={i:0,n:5,ok:0,pts:0,m:mission(),fb:null,hint:false};renderChal()};return}
- if(ses.i>=ses.n){b.innerHTML=`<h3>Sesi selesai</h3><div class="prog"><i style="width:100%"></i></div><p><b>${ses.ok} dari ${ses.n}</b> misi benar dan Anda mendapat <b>${ses.pts}</b> poin.</p><button class="btn" id="cAgain">Main lagi</button><button class="btn ghost" id="cHome">Ke menu utama</button>`;$('#cAgain').onclick=()=>{ses=null;ses={i:0,n:5,ok:0,pts:0,m:mission(),fb:null,hint:false};renderChal()};$('#cHome').onclick=()=>{ses=null;go('hub')};return}
+ if(ses.i>=ses.n){b.innerHTML=`<h3>Sesi selesai</h3><div class="prog"><i style="transform:scaleX(1)"></i></div><p><b>${ses.ok} dari ${ses.n}</b> misi benar dan Anda mendapat <b>${ses.pts}</b> poin.</p><button class="btn" id="cAgain">Main lagi</button><button class="btn ghost" id="cHome">Ke menu utama</button>`;$('#cAgain').onclick=()=>{ses=null;ses={i:0,n:5,ok:0,pts:0,m:mission(),fb:null,hint:false};renderChal()};$('#cHome').onclick=()=>{ses=null;go('hub')};return}
  const M=ses.m,show=[...M.show].map((x,i)=>`<i style="--d:${i*40}ms">${x}</i>`).join('');
  const body=M.pair?`<div class="pair"><span class="mut">Kode asli</span><div class="digits">${[...M.pair[0]].map(x=>`<i>${x}</i>`).join('')}</div><span class="mut">Diketik</span><div class="digits">${[...M.pair[1]].map(x=>`<i>${x}</i>`).join('')}</div></div>`:`<div class="digits">${show}</div>`;
  let ans='';if(!ses.fb)ans=M.choices?`<div class="choices">${M.choices.map((c,i)=>`<button class="btn" data-i="${i}">${c}</button>`).join('')}</div>`:`<input id="cAns" placeholder="${M.ph||'Kode yang benar'}" autocomplete="off"><button class="btn" id="cOk">Periksa jawaban</button>`;
  if(!ses.fb)ans+=`<button class="btn ghost" id="cHint">Petunjuk (poin setengah)</button>`;
  const fb=ses.fb?`<div class="fb ${ses.fb.ok?'ok':'no'}"><b>${ses.fb.ok?'Benar!':'Belum tepat.'}</b> ${ses.fb.ok?`Anda mendapat ${ses.fb.gain} poin.`:''}<p>${M.reveal}</p></div><button class="btn" id="cNext">${ses.i+1>=ses.n?'Lihat hasil':'Misi berikutnya'}</button>`:'';
- b.innerHTML=`<div class="prog"><i style="width:${ses.i/ses.n*100}%"></i></div><p class="mut">Misi ${ses.i+1} dari ${ses.n} · Poin sesi ${ses.pts} · ${M.name}</p><div class="mis">${ico(M.ic)}${M.title}</div><p>${M.desc}</p>${body}${ses.hint?`<p class="mut">Petunjuk: ${M.hint}</p>`:''}${ans}${fb}`;
+ b.innerHTML=`<div class="prog"><i style="transform:scaleX(${ses.i/ses.n})"></i></div><p class="mut">Misi ${ses.i+1} dari ${ses.n} · Poin sesi ${ses.pts} · ${M.name}</p><div class="mis">${ico(M.ic)}${M.title}</div><p>${M.desc}</p>${body}${ses.hint?`<p class="mut">Petunjuk: ${M.hint}</p>`:''}${ans}${fb}`;
  const fin=ok=>{const gain=ok?Math.round(10*M.lv*(ses.hint?.5:1)):0;ses.fb={ok,gain};if(ok){ses.ok++;ses.pts+=gain;prof.stats.score+=gain;prof.stats.solved++;Store.saveProfile(user.id,prof)}renderChal();$('#cStat').textContent=`Level ${level()} · Skor total ${prof.stats.score} · Misi terselesaikan ${prof.stats.solved}`};
  $$('.choices .btn').forEach(x=>x.onclick=()=>fin(M.check(+x.dataset.i)));
  if($('#cOk')){$('#cOk').onclick=()=>{if(!$('#cAns').value.trim())return toast('Tulis jawaban dulu.');fin(M.check($('#cAns').value))};$('#cAns').onkeydown=e=>e.key=='Enter'&&$('#cOk').click()}
@@ -167,10 +167,11 @@ function renderAcct(reset){if(reset||!pend)pend={name:prof.name,avatar:/^c\d$/.t
  $$('#aTh .th').forEach(b=>b.onclick=()=>{prof.theme=b.dataset.t;Store.theme(prof.theme);theme(prof.theme);Store.saveProfile(user.id,prof);renderAcct()});badges($('#aBadges'))}
 $('#aNm').oninput=e=>{pend.name=e.target.value;av(pend.avatar,$('#aPv'),pend.name||'?')};
 $('#aDel').onclick=()=>{pend.avatar='c0';renderAcct()};
-$('#aFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(!f.type.startsWith('image/'))return toast('Pilih file gambar (JPG, PNG, atau WebP).');
- const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=160;const g=c.getContext('2d'),s=Math.min(im.width,im.height);g.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,160,160);pend.avatar=c.toDataURL('image/jpeg',.85);renderAcct();toast('Pratinjau siap. Tekan Simpan perubahan.')};im.onerror=()=>toast('Gambar tidak bisa dibuka.');im.src=URL.createObjectURL(f)};
+$('#aFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(!f.type.startsWith('image/'))return toast('Pilih file gambar (JPG, PNG, atau WebP).');if(f.size>12e6)return toast('Foto terlalu besar (maks. 12 MB).');
+ const im=new Image();im.onload=()=>{URL.revokeObjectURL(u);const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),s=Math.min(im.width,im.height);g.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,128,128);pend.avatar=c.toDataURL('image/jpeg',.8);renderAcct();toast('Pratinjau siap. Tekan Simpan perubahan.')};im.onerror=()=>{URL.revokeObjectURL(u);toast('Gambar tidak bisa dibuka.')};const u=URL.createObjectURL(f);im.src=u};
 $('#aSave').onclick=()=>{prof.name=pend.name.trim()||prof.name;prof.avatar=pend.avatar;Store.saveProfile(user.id,prof);head();renderAcct(true);toast('Perubahan tersimpan.')};
 
+addEventListener('pagehide',()=>Scan.stop());addEventListener('mlens:quota',()=>toast('Penyimpanan perangkat penuh. Hapus riwayat atau ganti foto profil.'));
 /* ---------- Mulai ---------- */
 showAuth();intro(false);Auth.restore().then(u=>{if(u){$('#intro').hidden=true;enter(u)}});
 })();

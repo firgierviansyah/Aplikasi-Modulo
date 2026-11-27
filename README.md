@@ -1,4 +1,4 @@
-# ModuloLens v4 — Forensik Barcode & Kartu (PKM-KC, KC-2)
+# ModuloLens v5 — Forensik Barcode & Kartu (PKM-KC, KC-2)
 
 ## Menjalankan di VS Code
 1. Ekstrak zip, buka folder `modulolens-v3` di VS Code.
@@ -42,3 +42,12 @@ Batang barcode di panggung bersifat ilustratif. OCR (Tesseract.js) belum dipasan
 - Perpindahan menu memakai View Transition (pudar + geser + blur halus; browser lama jatuh ke animasi biasa). Navigasi tidak lagi merender dua kali.
 - Kartu menu muncul berurutan dan punya sorotan mengikuti kursor; tombol punya efek riak; tombol segmen punya indikator yang bergeser.
 - Perbaikan animasi logo pembuka (gaya CSS lama tidak cocok dengan SVG baru).
+
+## Optimasi performa (v5)
+- **Animasi:** semua animasi berjalan hanya dengan `transform`/`opacity`. Yang dulu memicu repaint/layout sudah diganti: pergeseran `background-position` pada batik dan kilau, `filter: blur` pada cahaya latar (kini gradien radial), animasi `top` pada laser, `width` pada progres dan penanda tombol segmen, `box-shadow` pada digit, dan blur pada transisi menu.
+- **Batik:** tetap tiga lapis (kawung, parang, mega mendung) dengan gerak halus. Lapisan dibuat lebih kecil dan diberi `will-change`. Perangkat HP atau berspesifikasi rendah (otomatis terdeteksi) memakai mode ringan: lapisan tengah dan kilau dilepas, kaca buram (`backdrop-filter`) dimatikan, motif utama tetap.
+- **Jeda otomatis:** animasi latar berhenti saat tab disembunyikan dan saat kamera aktif. `prefers-reduced-motion` mematikan gerak latar.
+- **Kamera:** dihentikan total (stop, clear, semua track) saat pindah menu, pindah cara input, keluar akun, atau halaman ditutup (`pagehide`).
+- **Listener:** parallax, sorotan kartu, dan riak tombol memakai satu listener global berbasis rAF. Penanda tombol segmen memakai observer yang dibatasi pada elemennya sendiri. Timer pemeriksaan dibatalkan saat pindah menu, jadi riwayat tidak tercatat ganda.
+- **Memori dan penyimpanan:** foto profil diperkecil ke 128×128 JPEG (sekitar 5–8 KB), batas unggah 12 MB, dan URL sementara dilepas. Jika penyimpanan penuh, muncul pesan, bukan error diam-diam.
+- **Muat awal:** pustaka kamera (html5-qrcode) dimuat hanya saat kamera atau unggah gambar dipakai pertama kali. Supabase dimuat hanya jika `config.js` diisi. Font memakai `preconnect`.

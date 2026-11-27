@@ -1,6 +1,6 @@
 /* Profil, riwayat, statistik. Lokal selalu; bila akun cloud, disinkronkan ke tabel user_data (lihat README). */
 const Store=(()=>{
-const g=(k,d)=>{try{return JSON.parse(localStorage.getItem('mlens:'+k))??d}catch{return d}},s=(k,v)=>localStorage.setItem('mlens:'+k,JSON.stringify(v));
+const g=(k,d)=>{try{return JSON.parse(localStorage.getItem('mlens:'+k))??d}catch{return d}},s=(k,v)=>{try{localStorage.setItem('mlens:'+k,JSON.stringify(v))}catch{window.dispatchEvent(new Event('mlens:quota'))}};
 const cl=id=>id!=='guest'&&Auth.client();let tm;
 function push(id){const c=cl(id);if(!c)return;clearTimeout(tm);
  tm=setTimeout(()=>c.from('user_data').upsert({id,profile:g('p:'+id,null),history:g('h:'+id,[]),updated_at:new Date().toISOString()}).then(()=>{},()=>{}),800)}
