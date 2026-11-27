@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="id" data-theme="batik"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#061233"><title>ModuloLens — Forensik Barcode & Kartu</title><link rel="icon" href="assets/logo.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="css/style.css"></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="logo" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="var(--p)"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#fff" stroke-width="2.6"><path d="M14 24v-8a2 2 0 0 1 2-2h8M40 14h8a2 2 0 0 1 2 2v8M50 40v8a2 2 0 0 1-2 2h-8M24 50h-8a2 2 0 0 1-2-2v-8"/><circle cx="32" cy="32" r="10"/></g><path d="M27 29h10M27 32h10M27 35h10" stroke="var(--a)" stroke-width="2.2"/></g></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M8 8.5v4M10.5 8.5v4M13 8.5v4"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+<symbol id="i-type" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></symbol>
+<symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/></symbol>
+<symbol id="i-forge" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 15h3M13.5 15h3M13.5 17.5h3"/></symbol>
+<symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M8.5 20h7M10 17h4"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z"/></symbol>
+<symbol id="i-hist" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 2"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></symbol>
+<symbol id="i-xray" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M8 9h5M8 12h5"/></symbol>
+<symbol id="i-medal" viewBox="0 0 24 24"><circle cx="12" cy="14.5" r="5"/><path d="M9 3l3 6.5L15 3M12 12.5v4"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+</svg>
+
+<div class="bg" id="bg"><div class="glow g1"></div><div class="glow g2"></div><div class="par p1"><div class="pat"></div></div><div class="par p2"><div class="pat"></div></div><div class="par p3"><div class="pat"></div></div><div class="sheen"></div></div>
+
+<div id="intro" class="intro"><button class="btn ghost sm skip" id="iSkip">Lewati</button>
+ <div class="welcome" id="iWel"><svg class="wlogo" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="var(--p)"/><g class="dg"><path pathLength="1" style="--i:0" d="M14 24v-8a2 2 0 0 1 2-2h8"/><path pathLength="1" style="--i:1" d="M40 14h8a2 2 0 0 1 2 2v8"/><path pathLength="1" style="--i:2" d="M50 40v8a2 2 0 0 1-2 2h-8"/><path pathLength="1" style="--i:3" d="M24 50h-8a2 2 0 0 1-2-2v-8"/><circle pathLength="1" style="--i:4" cx="32" cy="32" r="10"/></g><path class="weq" d="M27 29h10M27 32h10M27 35h10"/></svg>
+  <h1 id="iTitle" aria-label="ModuloLens"></h1><p>Selamat datang. Periksa keabsahan barcode, ISBN, dan kartu dengan hitungan modulo.</p></div>
+ <div class="slides" id="iSlides" hidden><div class="slide" id="iCard"></div><div class="dots" id="iDots"></div><button class="btn" id="iNext">Lanjut</button></div></div>
+
+<main id="auth" class="auth"><div class="card authc">
+ <svg class="logo big"><use href="#logo"/></svg><h1>ModuloLens</h1><span class="pill" id="aMode"></span>
+ <button class="btn ghost wide" id="aGoogle" hidden>Lanjutkan dengan Google</button>
+ <div class="seg"><button class="on" data-m="in">Masuk</button><button data-m="up">Daftar</button></div>
+ <input id="aName" placeholder="Nama tampilan" hidden autocomplete="name"><input id="aEmail" type="email" placeholder="Email" autocomplete="email"><input id="aPass" type="password" placeholder="Kata sandi" autocomplete="current-password">
+ <button class="btn wide" id="aGo">Masuk</button><button class="btn ghost wide" id="aGuest">Masuk sebagai Tamu</button>
+ <button class="link" id="aTour">Lihat panduan lagi</button></div></main>
+
+<div id="app" hidden>
+<header><button class="btn ghost sm" id="back" hidden><svg class="i s"><use href="#i-back"/></svg>Kembali</button><div class="brand" id="brand"><svg class="logo"><use href="#logo"/></svg><b id="ttl">ModuloLens</b></div>
+ <div class="who"><span class="avatar" id="hAv"></span><span id="hName" class="hname"></span><button class="btn ghost sm" id="logout">Keluar</button></div></header>
+
+<section class="screen" id="s-hub"><h2 class="hello" id="hello"></h2>
+ <div class="search"><input id="q" type="search" placeholder="Cari menu, mis. kartu, ISBN, kamera (tekan / )" autocomplete="off"></div>
+ <div class="chips" id="chips"></div><div class="hub" id="hubGrid"></div></section>
+
+<section class="screen" id="s-check"><div class="split">
+ <div class="card"><label class="lbl" for="type">Jenis kode</label>
+  <select id="type"><option value="auto">Kenali otomatis</option><option value="ean13">EAN-13</option><option value="isbn13">ISBN-13</option><option value="isbn10">ISBN-10</option><option value="luhn">Kartu pembayaran (Luhn)</option></select>
+  <label class="lbl">Cara memasukkan kode</label>
+  <div class="seg" id="mSeg"><button class="on" data-k="type"><svg class="i s"><use href="#i-type"/></svg>Ketik</button><button data-k="cam"><svg class="i s"><use href="#i-cam"/></svg>Kamera</button><button data-k="img"><svg class="i s"><use href="#i-img"/></svg>Gambar</button></div>
+  <div id="m-type"><input id="code" placeholder="Ketik atau tempel angka kode" autocomplete="off" inputmode="text"><button class="btn wide" id="go">Periksa kode</button>
+   <h4>Contoh cepat</h4><div class="row"><button class="btn ghost sm" id="sValid">Kode valid</button><button class="btn ghost sm" id="sOne">Salah 1 digit</button><button class="btn ghost sm" id="sSwap">Tukar 2 digit</button></div></div>
+  <div id="m-cam" hidden><div id="reader" class="reader"></div><p id="camSt" class="status"></p>
+   <div class="row"><button class="btn" id="camBtn">Buka kamera</button><button class="btn ghost" id="camSim" hidden>Coba simulasi laser</button></div></div>
+  <div id="m-img" hidden><label class="drop" id="drop"><svg class="i"><use href="#i-img"/></svg><b>Pilih foto barcode</b><small>atau seret gambar ke sini</small><input type="file" id="bFile" accept="image/*" hidden></label><p id="imgSt" class="status"></p><div id="fileReader" hidden></div></div></div>
+ <div class="card"><div id="stage" class="stage"></div><div id="out"></div><button class="btn wide" id="again" hidden>Periksa Kode Lain</button></div></div></section>
+
+<section class="screen" id="s-forge"><div class="card narrow"><p class="mut">Masukkan digit awal. Digit pemeriksanya dihitung otomatis.</p>
+ <select id="fType"><option value="ean13">EAN-13 (12 digit awal)</option><option value="isbn13">ISBN-13 (12 digit awal)</option><option value="isbn10">ISBN-10 (9 digit awal)</option><option value="luhn">Kartu / Luhn (11 sampai 18 digit awal)</option></select>
+ <input id="fBody" placeholder="Digit awal" inputmode="numeric"><button class="btn wide" id="fGo">Hitung digit pemeriksa</button><div id="fOut"></div></div></section>
+
+<section class="screen" id="s-chal"><div class="card narrow"><p id="cStat" class="mut"></p><div id="cBadges" class="badges"></div><div id="cBox"></div></div></section>
+
+<section class="screen" id="s-learn"><div class="cards3">
+ <article class="card"><h3>EAN-13 dan ISBN-13</h3><p>Digit dari kiri diberi bobot 1 dan 3 secara bergantian. Kode valid jika jumlah hasil kali habis dibagi 10.</p></article>
+ <article class="card"><h3>ISBN-10</h3><p>Bobot 10 sampai 1 dari kiri, dan huruf X bernilai 10. Kode valid jika jumlahnya habis dibagi 11. Karena 11 bilangan prima, salah ketik satu digit dan dua digit bertukar selalu ketahuan.</p></article>
+ <article class="card"><h3>Luhn untuk kartu</h3><p>Dari kanan, setiap digit kedua digandakan dan hasil di atas 9 dikurangi 9. Kode valid jika jumlahnya habis dibagi 10.</p></article>
+ <article class="card"><h3>Untuk apa digit pemeriksa?</h3><p>Satu digit tambahan membuat jumlah berbobot harus habis dibagi modulus. Salah ketik hampir selalu membuat sisanya tidak lagi 0.</p></article>
+ <article class="card"><h3>Batasnya</h3><p>Kode valid belum tentu terdaftar di dunia nyata. Pada modulo 10, dua digit bertukar yang selisihnya 5 juga tidak terdeteksi.</p></article></div></section>
+
+<section class="screen" id="s-hist"><div class="card narrow"><p id="hSt"></p><ul id="hList" class="hist"></ul><button class="btn ghost sm" id="hClear">Hapus riwayat</button></div></section>
+
+<section class="screen" id="s-acct"><div class="split">
+ <div class="card"><div class="pv" id="aPv"></div><p class="mut center" id="aInfo"></p><p class="mut center" id="aCloud"></p>
+  <label class="lbl" for="aNm">Nama tampilan</label><input id="aNm" maxlength="30">
+  <label class="lbl">Foto profil</label><div class="row"><label class="btn ghost sm">Unggah foto<input type="file" id="aFile" accept="image/*" hidden></label><button class="btn ghost sm" id="aDel">Hapus foto</button></div>
+  <label class="lbl">Atau pilih warna inisial</label><div id="aCol" class="cols"></div>
+  <button class="btn wide" id="aSave">Simpan perubahan</button></div>
+ <div class="card"><h3>Tema warna</h3><div id="aTh" class="ths"></div><h4>Badge</h4><div id="aBadges" class="badges"></div></div></div></section>
+</div>
+<div id="toast" role="status"></div>
+<script src="js/config.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/algo.js"></script><script src="js/auth.js"></script><script src="js/storage.js"></script><script src="js/scanner.js"></script><script src="js/app.js"></script><script src="js/motion.js"></script>
+</body></html>
