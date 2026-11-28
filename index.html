@@ -3,7 +3,7 @@
 <meta name="theme-color" content="#061233"><title>ModuloLens — Forensik Barcode & Kartu</title><link rel="icon" href="assets/logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
-<link rel="stylesheet" href="css/style.css"></head><body>
+<link rel="stylesheet" href="css/style.css"><script>try{document.documentElement.dataset.mode=localStorage.getItem("mlens:mode")||"dark"}catch(e){}</script></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="logo" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="var(--p)"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#fff" stroke-width="2.6"><path d="M14 24v-8a2 2 0 0 1 2-2h8M40 14h8a2 2 0 0 1 2 2v8M50 40v8a2 2 0 0 1-2 2h-8M24 50h-8a2 2 0 0 1-2-2v-8"/><circle cx="32" cy="32" r="10"/></g><path d="M27 29h10M27 32h10M27 35h10" stroke="var(--a)" stroke-width="2.2"/></g></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M8 8.5v4M10.5 8.5v4M13 8.5v4"/></symbol>
@@ -16,7 +16,7 @@
 <symbol id="i-hist" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 2"/></symbol>
 <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></symbol>
 <symbol id="i-xray" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M8 9h5M8 12h5"/></symbol>
-<symbol id="i-medal" viewBox="0 0 24 24"><circle cx="12" cy="14.5" r="5"/><path d="M9 3l3 6.5L15 3M12 12.5v4"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.8h.01"/></symbol><symbol id="i-medal" viewBox="0 0 24 24"><circle cx="12" cy="14.5" r="5"/><path d="M9 3l3 6.5L15 3M12 12.5v4"/></symbol>
 <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
 </svg>
 
@@ -57,29 +57,37 @@
 
 <section class="screen" id="s-forge"><div class="card narrow"><p class="mut">Masukkan digit awal. Digit pemeriksanya dihitung otomatis.</p>
  <select id="fType"><option value="ean13">EAN-13 (12 digit awal)</option><option value="isbn13">ISBN-13 (12 digit awal)</option><option value="isbn10">ISBN-10 (9 digit awal)</option><option value="luhn">Kartu / Luhn (11 sampai 18 digit awal)</option></select>
- <input id="fBody" placeholder="Digit awal" inputmode="numeric"><button class="btn wide" id="fGo">Hitung digit pemeriksa</button><div id="fOut"></div></div></section>
+ <input id="fBody" placeholder="Digit awal" inputmode="numeric" pattern="[0-9]*" enterkeyhint="go"><button class="btn wide" id="fGo">Hitung digit pemeriksa</button><div id="fOut"></div></div></section>
 
-<section class="screen" id="s-chal"><div class="card narrow"><p id="cStat" class="mut"></p><div id="cBadges" class="badges"></div><div id="cBox"></div></div></section>
+<section class="screen" id="s-chal"><div class="card narrow"><p id="cStat" class="mut"></p><div id="cRank"></div><div id="cBadges" class="badges"></div><details class="rules"><summary>Aturan pangkat dan target skor</summary><p>Poin tiap misi benar = 10 × level (setengahnya bila memakai petunjuk). Level naik tiap 3 misi benar.</p><ul><li><b>Pemula</b>: mulai dari 0 poin.</li><li><b>Detektif</b>: 100 poin, sekitar 7 misi benar.</li><li><b>Ahli Modulo</b>: 300 poin, sekitar 12 misi benar.</li><li><b>Maestro</b>: 600 poin, sekitar 18 misi benar.</li></ul><p class="mut">Satu sesi berisi 5 misi, jadi pangkat Detektif bisa dicapai dalam 2 sesi.</p></details><div id="cBox"></div></div></section>
 
-<section class="screen" id="s-learn"><div class="cards3">
- <article class="card"><h3>EAN-13 dan ISBN-13</h3><p>Digit dari kiri diberi bobot 1 dan 3 secara bergantian. Kode valid jika jumlah hasil kali habis dibagi 10.</p></article>
- <article class="card"><h3>ISBN-10</h3><p>Bobot 10 sampai 1 dari kiri, dan huruf X bernilai 10. Kode valid jika jumlahnya habis dibagi 11. Karena 11 bilangan prima, salah ketik satu digit dan dua digit bertukar selalu ketahuan.</p></article>
- <article class="card"><h3>Luhn untuk kartu</h3><p>Dari kanan, setiap digit kedua digandakan dan hasil di atas 9 dikurangi 9. Kode valid jika jumlahnya habis dibagi 10.</p></article>
+<section class="screen" id="s-learn"><div class="cards3" id="lSum">
+ <article class="card"><h3>EAN-13 dan ISBN-13</h3><p>Digit dari kiri diberi bobot 1 dan 3 secara bergantian. Kode valid jika jumlah hasil kali habis dibagi 10.</p><button class="btn ghost sm" data-impl="ean">Lihat Implementasi &amp; Contoh</button></article>
+ <article class="card"><h3>ISBN-10</h3><p>Bobot 10 sampai 1 dari kiri, dan huruf X bernilai 10. Kode valid jika jumlahnya habis dibagi 11. Karena 11 bilangan prima, salah ketik satu digit dan dua digit bertukar selalu ketahuan.</p><button class="btn ghost sm" data-impl="isbn10">Lihat Implementasi &amp; Contoh</button></article>
+ <article class="card"><h3>Luhn untuk kartu</h3><p>Dari kanan, setiap digit kedua digandakan dan hasil di atas 9 dikurangi 9. Kode valid jika jumlahnya habis dibagi 10.</p><button class="btn ghost sm" data-impl="luhn">Lihat Implementasi &amp; Contoh</button></article>
  <article class="card"><h3>Untuk apa digit pemeriksa?</h3><p>Satu digit tambahan membuat jumlah berbobot harus habis dibagi modulus. Salah ketik hampir selalu membuat sisanya tidak lagi 0.</p></article>
- <article class="card"><h3>Batasnya</h3><p>Kode valid belum tentu terdaftar di dunia nyata. Pada modulo 10, dua digit bertukar yang selisihnya 5 juga tidak terdeteksi.</p></article></div></section>
+ <article class="card"><h3>Batasnya</h3><p>Kode valid belum tentu terdaftar di dunia nyata. Pada modulo 10, dua digit bertukar yang selisihnya 5 juga tidak terdeteksi.</p></article></div><div id="lImpl" class="narrow" hidden></div></section>
 
 <section class="screen" id="s-hist"><div class="card narrow"><p id="hSt"></p><ul id="hList" class="hist"></ul><button class="btn ghost sm" id="hClear">Hapus riwayat</button></div></section>
 
+<section class="screen" id="s-about"><div class="card narrow about">
+ <div class="ab-h"><svg class="i"><use href="#logo"/></svg><h2>ModuloLens</h2></div>
+ <p>Aplikasi pembelajaran dan validasi barcode serta digit pemeriksa berbasis aritmetika modulo: EAN-13, ISBN-10, ISBN-13, dan algoritma Luhn untuk kartu pembayaran.</p>
+ <h3>Konteks akademik</h3>
+ <ul class="kv"><li><span>Mata kuliah</span><b>Teori Bilangan</b></li><li><span>Program studi</span><b>Pendidikan Matematika (Angkatan 2025)</b></li><li><span>Fakultas</span><b>Keguruan dan Ilmu Pendidikan (FKIP)</b></li><li><span>Universitas</span><b>Universitas Sultan Ageng Tirtayasa</b></li></ul>
+ <h3>Tim pembuat</h3>
+ <ul class="team"><li><i>SR</i><div><b>Suchita Rahma Fakhira</b><small>2225250006</small></div></li><li><i>CM</i><div><b>Cici Masitoh</b><small>2225250109</small></div></li><li><i>FE</i><div><b>Firgi Erviansyah</b><small>2225250170</small></div></li><li><i>AZ</i><div><b>Alfitrah Zahra Ameliya</b><small>2225250181</small></div></li></ul>
+</div></section>
 <section class="screen" id="s-acct"><div class="split">
- <div class="card"><div class="pv" id="aPv"></div><p class="mut center" id="aInfo"></p><p class="mut center" id="aCloud"></p>
+ <div class="card"><div class="pv" id="aPv"></div><div id="aRank"></div><p class="mut center" id="aInfo"></p><p class="mut center" id="aCloud"></p>
   <label class="lbl" for="aNm">Nama tampilan</label><input id="aNm" maxlength="30">
   <label class="lbl">Foto profil</label><div class="row"><label class="btn ghost sm">Unggah foto<input type="file" id="aFile" accept="image/*" hidden></label><button class="btn ghost sm" id="aDel">Hapus foto</button></div>
   <label class="lbl">Atau pilih warna inisial</label><div id="aCol" class="cols"></div>
   <button class="btn wide" id="aSave">Simpan perubahan</button></div>
- <div class="card"><h3>Tema warna</h3><div id="aTh" class="ths"></div><h4>Badge</h4><div id="aBadges" class="badges"></div></div></div></section>
+ <div class="card"><h3>Mode tampilan</h3><div class="seg" id="aMode"><button data-m="dark">Gelap</button><button data-m="light">Terang</button></div><h3>Tema warna</h3><div id="aTh" class="ths"></div><h4>Pangkat dan target skor</h4><div id="aBadges" class="badges"></div></div></div></section>
 </div>
 <div id="toast" role="status"></div>
 <script src="js/config.js"></script>
-<script>if(window.MLENS_CONFIG&&MLENS_CONFIG.SUPABASE_URL)document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')</script>
+<script>if(window.MLENS_CONFIG&&MLENS_CONFIG.SUPABASE_URL)document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"><\/script>')</script>
 <script src="js/algo.js"></script><script src="js/auth.js"></script><script src="js/storage.js"></script><script src="js/scanner.js"></script><script src="js/app.js"></script><script src="js/motion.js"></script>
 </body></html>
